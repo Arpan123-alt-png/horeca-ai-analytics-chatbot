@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HORECA Analyst</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .chat-container { margin: 20px 0; border: 1px solid #ddd; border-radius: 5px; }
+        .user-message { padding: 15px; background: #f0f8ff; border-bottom: 1px solid #ddd; }
+        .bot-message { padding: 15px; background: #fff; }
+        .processing { color: #666; font-style: italic; margin-bottom: 10px; }
+        .analysis h2 { color: #2c3e50; margin-top: 0; }
+        .analysis pre { background: #f8f9fa; padding: 10px; border-radius: 3px; }
+        input[type="text"] { width: 100%; padding: 10px; margin: 10px 0; }
+        button { background: #4CAF50; color: white; border: none; padding: 10px 20px; cursor: pointer; }
+        .error { color: #dc3545; background: #ffe6e6; padding: 10px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>HORECA Data Analyst</h1>
+    <div class="chat-container" id="chatContainer">
+        <!-- Chat messages will be inserted here -->
+    </div>
+    
+    <form id="questionForm">
+        <input type="text" id="questionInput" placeholder="Ask about HORECA data...">
+        <button type="submit">Ask</button>
+    </form>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const form = document.getElementById('questionForm');
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const question = document.getElementById('questionInput').value;
+            if (!question) return;
+
+            // Add user message
+            chatContainer.innerHTML += `
+                <div class="user-message">
+                    💬 You asked: ${question}
+                </div>
+            `;
+
+            // Add processing message
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = `
+                <div class="bot-message">
+                    <div class="processing">🔍 Processing your question...</div>
+                </div>
+            `;
+            chatContainer.appendChild(tempDiv);
+
+            // Scroll to bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            try {
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ question })
+                });
+                
+                const data = await response.json();
+                
+                // Remove temporary processing message
+                chatContainer.removeChild(tempDiv);
+
+                if (data.error) {
+                    chatContainer.innerHTML += `<div class="error">${data.error}</div>`;
+                } else {
+                    chatContainer.innerHTML += `
+                        <div class="user-message">💬 You asked: ${data.question}</div>
+                        ${data.html}
+                    `;
+                }
+            } catch (error) {
+                chatContainer.innerHTML += `<div class="error">Error: ${error.message}</div>`;
+            }
+
+            document.getElementById('questionInput').value = '';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        });
+    </script>
+</body>
+</html>

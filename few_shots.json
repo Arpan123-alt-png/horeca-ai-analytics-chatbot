@@ -1,0 +1,22 @@
+[
+  {
+    "q": "give me city with highest and lowest volume",
+    "sql": "SELECT 'highest' AS kind, city, SUM(volume) AS total_volume FROM horeca GROUP BY city ORDER BY total_volume DESC LIMIT 1 UNION ALL SELECT 'lowest' AS kind, city, SUM(volume) AS total_volume FROM horeca GROUP BY city ORDER BY total_volume ASC LIMIT 1;"
+  },
+  {
+    "q": "show top 5 cities by sales for 2023",
+    "sql": "SELECT city, SUM(Actual_Volume) AS sales_2023 FROM horeca WHERE fiscal_year = '2023' GROUP BY city ORDER BY sales_2023 DESC LIMIT 5;"
+  },
+  {
+    "q": "number of outlets by region",
+    "sql": "SELECT region, COUNT(outlet_id) AS outlet_count FROM horeca GROUP BY region ORDER BY outlet_count DESC;"
+  },
+  {
+    "q": "total sales by region for 2024",
+    "sql": "SELECT region, SUM(Actual_Volume) AS total_sales_2024 FROM horeca WHERE fiscal_year = '2024' GROUP BY region ORDER BY total_sales_2024 DESC;"
+  },
+  {
+    "q": "compare total volume for 2023 and 2024",
+    "sql": "SELECT fiscal_year, SUM(volume) AS total_volume FROM horeca WHERE fiscal_year IN ('2023','2024') GROUP BY fiscal_year;"
+  }
+]

@@ -1,0 +1,15 @@
+chatbot/
+venv/
+
+__pycache__/
+*.pyc
+
+.vscode/
+
+.env
+
+*.db
+*.sqlite
+
+Thumbs.db
+.DS_Store
